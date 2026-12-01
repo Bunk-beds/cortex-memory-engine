@@ -1,0 +1,26 @@
+services:
+  cortex-brain:
+    build: .
+    container_name: cortex-brain
+    restart: unless-stopped
+    ports:
+      - "${CORTEX_PORT:-8766}:8766"
+    environment:
+      - CORTEX_VAULT_PATH=/app/vault
+      - CORTEX_CACHE_PATH=/app/cache/index.db
+      - CORTEX_OLLAMA_URL=${CORTEX_OLLAMA_URL:-http://host.docker.internal:11434}
+      - CORTEX_EMBEDDING_MODEL=${CORTEX_EMBEDDING_MODEL:-nomic-embed-text}
+      - CORTEX_ENABLE_VECTORS=${CORTEX_ENABLE_VECTORS:-true}
+      - CORTEX_PORT=8766
+      - CORTEX_HOST=0.0.0.0
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/vault:/app/vault
+      - ./data/cache:/app/cache
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8766/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
